@@ -1,59 +1,160 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Backend Documentation - WebSekre API
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Repositori ini berisi backend untuk aplikasi WebSekre, sebuah sistem informasi untuk manajemen kesekretariatan. Backend ini dibangun menggunakan framework Laravel dan menyediakan RESTful API untuk dikonsumsi oleh frontend (React).
 
-## About Laravel
+## 🚀 Teknologi Utama
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+- **Framework:** Laravel 11.x
+- **Bahasa:** PHP 8.2+
+- **Database:** MySQL / PostgreSQL
+- **Autentikasi:** Laravel Sanctum (Token-based)
+- **Role Management:** Middleware berbasis peran kustom
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+---
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## 🗄️ Database Schema & Entities
 
-## Learning Laravel
+Sistem ini memiliki beberapa entitas utama (terdapat di folder `app/Models` dan `database/migrations`):
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+1. **User & Authentication**
+   - `User`: Menyimpan data pengguna, role (`superadmin`, `admin_sekre`, `divisi`), dll.
+   - `Division`: Menyimpan master data divisi di organisasi.
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+2. **Letter Management (Surat Menyurat)**
+   - `LetterRequest`: Pengajuan pembuatan atau nomor surat.
+   - `LetterCategory` & `LetterCounter`: Master kategori dan auto-increment nomor surat.
 
-## Laravel Sponsors
+3. **Proposal & LPJ**
+   - `Proposal`: Pengajuan proposal acara/kegiatan.
+   - `ProposalVersion`: Riwayat revisi dokumen proposal.
+   - `ProposalReview`: Catatan review/revisi dari admin sekretaris.
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+4. **Inventory & Borrowing (Peminjaman Ruang/Barang)**
+   - `Inventory` & `InventoryCategory`: Master data barang/ruangan yang bisa dipinjam.
+   - `BorrowingRequest`: Data formulir pengajuan peminjaman.
+   - `BorrowingItem`: Detail barang apa saja yang dipinjam dalam satu *request*.
 
-### Premium Partners
+5. **Activity Permits (Surat Izin Kegiatan)**
+   - `ActivityPermit`: Pengajuan pembuatan SIK (Surat Izin Kegiatan).
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+6. **Signature Requests (Pengajuan Tanda Tangan)**
+   - `SignatureRequest`: Pengajuan untuk meminta tanda tangan digital/cap basah pimpinan.
 
-## Contributing
+7. **History / Log**
+   - `RequestHistory`: Menyimpan log aktivitas (status *created*, *reviewed*, *approved*, *rejected*) dari setiap pengajuan.
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+---
 
-## Code of Conduct
+## 🔐 Authentication & Roles
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+API ini diamankan menggunakan **Laravel Sanctum**. Setiap request ke endpoint yang diproteksi harus menyertakan header:
+```http
+Authorization: Bearer {your_sanctum_token}
+```
 
-## Security Vulnerabilities
+Terdapat dua kelompok *role* utama yang diatur melalui middleware:
+- **`divisi`**: Bisa membuat pengajuan (`store`) dan melakukan revisi.
+- **`admin_sekre` / `superadmin`**: Bisa me-review (`review`), menyetujui, atau menolak pengajuan.
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+---
 
-## License
+## 📡 API Endpoints
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+Base URL: `http://localhost:8000/api`
+
+Semua response umumnya mengembalikan format JSON standar.
+
+### 1. Authentication (Public)
+| Method | Endpoint | Deskripsi |
+| --- | --- | --- |
+| `POST` | `/auth/login` | Login user, mengembalikan token. |
+| `POST` | `/auth/register` | Register user baru. |
+
+### 2. Protected Auth (Requires Token)
+| Method | Endpoint | Deskripsi |
+| --- | --- | --- |
+| `GET` | `/auth/me` | Mendapatkan profil user yang sedang login. |
+| `POST` | `/auth/logout` | Revoke token dan logout. |
+
+### 3. Dashboard
+| Method | Endpoint | Deskripsi |
+| --- | --- | --- |
+| `GET` | `/dashboard/stats` | Statistik jumlah pengajuan (Pending, Approved, dll). |
+
+### 4. Surat Menyurat (Letter Requests)
+| Method | Endpoint | Role | Deskripsi |
+| --- | --- | --- | --- |
+| `GET` | `/letter-requests` | All | List semua pengajuan surat. |
+| `POST` | `/letter-requests` | Divisi | Buat pengajuan surat baru. |
+| `GET` | `/letter-requests/{id}` | All | Detail pengajuan surat. |
+| `POST` | `/letter-requests/{id}/review`| Admin | Terima/Tolak pengajuan surat. |
+
+### 5. Proposal
+| Method | Endpoint | Role | Deskripsi |
+| --- | --- | --- | --- |
+| `GET` | `/proposals` | All | List pengajuan proposal. |
+| `POST` | `/proposals` | Divisi | Buat pengajuan proposal baru. |
+| `GET` | `/proposals/{id}` | All | Detail pengajuan proposal. |
+| `POST` | `/proposals/{id}/review` | Admin | Review (Terima/Tolak/Revisi) proposal. |
+| `POST` | `/proposals/{id}/revision` | Divisi | Submit revisi proposal (upload file baru).|
+
+### 6. Peminjaman (Borrowing) & Inventory
+| Method | Endpoint | Role | Deskripsi |
+| --- | --- | --- | --- |
+| `GET` | `/inventory` | All | List barang/ruangan yang tersedia. |
+| `GET` | `/inventory/categories` | All | List kategori inventaris. |
+| `GET` | `/borrowing-requests` | All | List pengajuan peminjaman. |
+| `POST` | `/borrowing-requests` | Divisi | Buat pengajuan peminjaman. |
+| `GET` | `/borrowing-requests/{id}`| All | Detail peminjaman. |
+| `POST` | `/borrowing-requests/{id}/review`| Admin| Terima/Tolak peminjaman. |
+
+### 7. Surat Izin Kegiatan (Activity Permits)
+| Method | Endpoint | Role | Deskripsi |
+| --- | --- | --- | --- |
+| `GET` | `/activity-permits` | All | List SIK. |
+| `POST` | `/activity-permits` | Divisi | Buat pengajuan SIK. |
+| `GET` | `/activity-permits/{id}` | All | Detail SIK. |
+| `POST` | `/activity-permits/{id}/review`| Admin | Terima/Tolak SIK. |
+
+### 8. Pengajuan Tanda Tangan (Signature Requests)
+| Method | Endpoint | Role | Deskripsi |
+| --- | --- | --- | --- |
+| `GET` | `/signature-requests` | All | List pengajuan tanda tangan. |
+| `POST` | `/signature-requests` | Divisi | Buat pengajuan ttd. |
+| `GET` | `/signature-requests/{id}`| All | Detail pengajuan ttd. |
+| `POST` | `/signature-requests/{id}/review`| Admin| Terima/Tolak pengajuan ttd. |
+
+---
+
+## 🛠️ Instalasi & Pengembangan Lokal
+
+1. Clone repositori dan masuk ke folder `backend`:
+   ```bash
+   cd backend
+   ```
+2. Instal *dependencies* dengan Composer:
+   ```bash
+   composer install
+   ```
+3. Salin file environment:
+   ```bash
+   cp .env.example .env
+   ```
+4. Sesuaikan kredensial koneksi database pada file `.env`.
+5. Generate application key:
+   ```bash
+   php artisan key:generate
+   ```
+6. Jalankan migrasi dan seeder:
+   ```bash
+   php artisan migrate --seed
+   ```
+7. Buat symlink untuk storage folder (opsional, jika Anda menggunakan *file storage* lokal untuk upload file proposal dll):
+   ```bash
+   php artisan storage:link
+   ```
+8. Jalankan *development server*:
+   ```bash
+   php artisan serve
+   ```
+   *API siap digunakan di `http://localhost:8000/api`*
