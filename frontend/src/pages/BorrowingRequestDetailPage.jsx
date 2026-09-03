@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useCallback } from "react";
 import { useParams, Link } from "react-router-dom";
 import { useAuth } from "../contexts/AuthContext";
-import api from "../lib/api";
+import api, { getStorageUrl } from "../lib/api";
 import {
   ArrowLeft,
   Package,
@@ -10,6 +10,7 @@ import {
   Ban,
   Loader2,
   Send,
+  FileText,
 } from "lucide-react";
 
 export default function BorrowingRequestDetailPage() {
@@ -63,16 +64,13 @@ export default function BorrowingRequestDetailPage() {
   }
 
   const canReview =
-    user &&
-    (user.role === "superadmin" ||
-      (user.role === "admin_sekre" &&
-        user.division_id === requestData?.division_id));
+    user && (user.role === "superadmin" || user.role === "admin_sekre");
 
   return (
     <div className="min-h-screen bg-slate-50 p-6">
       <div className="max-w-5xl mx-auto space-y-6">
         <Link
-          to="/peminjaman"
+          to="/borrowing-requests"
           className="inline-flex items-center gap-2 text-sm text-slate-500 hover:text-indigo-600"
         >
           <ArrowLeft className="w-4 h-4" /> Kembali
@@ -111,6 +109,26 @@ export default function BorrowingRequestDetailPage() {
               <div>
                 <p className="text-xs text-slate-400">PIC</p>
                 <p className="font-semibold">{requestData.pic_name}</p>
+              </div>
+              <div className="col-span-2">
+                <p className="text-xs text-slate-400 mb-1">
+                  Surat Permohonan Pinjaman
+                </p>
+                {requestData.document_path ? (
+                  <a
+                    href={getStorageUrl(requestData.document_path)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 px-4 py-2 bg-indigo-50 text-indigo-700 rounded-lg text-sm font-semibold hover:bg-indigo-100 transition-colors border border-indigo-200"
+                  >
+                    <FileText className="w-4 h-4" />
+                    Lihat Dokumen PDF
+                  </a>
+                ) : (
+                  <span className="text-sm italic text-slate-500">
+                    Tidak ada dokumen terlampir
+                  </span>
+                )}
               </div>
             </div>
 

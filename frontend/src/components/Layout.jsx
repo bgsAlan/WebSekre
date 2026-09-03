@@ -1,4 +1,4 @@
-import { PackageSearch, useState } from "react";
+import { useState } from "react";
 import { NavLink, Outlet, useLocation } from "react-router-dom";
 import {
   LayoutDashboard,
@@ -12,6 +12,7 @@ import {
   Package,
   ClipboardCheck,
   PenTool,
+  PackageSearch,
 } from "lucide-react";
 import { useAuth } from "../contexts/AuthContext";
 
@@ -71,6 +72,14 @@ export default function Layout() {
     },
   ];
 
+  if (user?.role === "admin_sekre" || user?.role === "superadmin") {
+    navItems.push({
+      name: "Data Inventaris",
+      path: "/inventory",
+      icon: PackageSearch,
+    });
+  }
+
   const roleInfo = getRoleBadge(user?.role);
   const divisionName =
     user?.division?.name ||
@@ -82,11 +91,11 @@ export default function Layout() {
   };
 
   return (
-    <div className="flex h-screen bg-slate-50 overflow-hidden font-sans antialiased text-slate-900">
+    <div className="flex h-screen bg-[#fdf6f0] overflow-hidden font-sans antialiased text-slate-900">
       {/* Mobile sidebar overlay backdrop */}
       {mobileMenuOpen && (
         <div
-          className="fixed inset-0 z-40 bg-slate-900/50 backdrop-blur-xs md:hidden transition-opacity"
+          className="fixed inset-0 z-40 bg-slate-900/40 backdrop-blur-sm md:hidden transition-opacity"
           onClick={() => setMobileMenuOpen(false)}
           aria-hidden="true"
         />
@@ -94,28 +103,28 @@ export default function Layout() {
 
       {/* Sidebar */}
       <aside
-        className={`fixed inset-y-0 left-0 z-50 flex w-64 flex-col bg-white border-r border-slate-200 shadow-sm transition-transform duration-300 ease-in-out md:static md:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-50 flex w-64 flex-col bg-sky-100/50 border-r border-sky-100 shadow-sm transition-transform duration-300 ease-in-out md:relative md:translate-x-0 ${
           mobileMenuOpen ? "translate-x-0" : "-translate-x-full"
         }`}
       >
         {/* Brand / Logo header */}
-        <div className="flex h-16 items-center justify-between px-6 border-b border-slate-100">
+        <div className="flex h-20 items-center justify-between px-6 border-b border-sky-200/50">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-600 text-white font-bold shadow-xs">
-              SV
+            <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-pink-300 text-white shadow-sm">
+              <Building2 className="w-6 h-6" />
             </div>
             <div>
-              <h1 className="text-base font-bold text-slate-900 leading-tight">
-                Sekre BEM SV
+              <h1 className="text-base font-bold text-slate-800 leading-tight">
+                Sistem Sekre
               </h1>
               <p className="text-xs text-slate-500 font-medium">
-                Universitas Sebelas Maret
+                Sistem Administrasi
               </p>
             </div>
           </div>
           <button
             type="button"
-            className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 md:hidden"
+            className="rounded-lg p-1.5 text-slate-500 hover:bg-sky-200/50 md:hidden"
             onClick={() => setMobileMenuOpen(false)}
             aria-label="Tutup Menu"
           >
@@ -126,9 +135,12 @@ export default function Layout() {
         {/* Navigation links */}
         <div className="flex flex-1 flex-col justify-between overflow-y-auto px-4 py-6">
           <nav className="space-y-1.5">
-            <p className="px-3 text-xs font-semibold uppercase tracking-wider text-slate-400">
-              Menu Utama
-            </p>
+            {/* Profil - static link for visual similarity to mockup */}
+            <div className="flex items-center gap-3 rounded-xl px-4 py-2.5 text-sm font-medium text-slate-600 hover:bg-white/60 mb-2 cursor-pointer transition-colors">
+              <UserIcon className="h-5 w-5 text-slate-400" />
+              <span>Profile</span>
+            </div>
+
             {navItems.map((item) => {
               const Icon = item.icon;
               const isActive =
@@ -141,17 +153,17 @@ export default function Layout() {
                   key={item.path}
                   to={item.path}
                   onClick={() => setMobileMenuOpen(false)}
-                  className={`flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition-all ${
+                  className={`flex items-center gap-3 rounded-xl px-4 py-2.5 text-sm font-medium transition-all ${
                     isActive
-                      ? "bg-indigo-600 text-white shadow-xs"
-                      : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+                      ? "bg-gradient-to-r from-pink-400 to-rose-400 text-white shadow-md shadow-pink-200"
+                      : "text-slate-600 hover:bg-white/60 hover:text-slate-900"
                   }`}
                 >
                   <Icon
                     className={`h-5 w-5 ${
                       isActive
                         ? "text-white"
-                        : "text-slate-400 group-hover:text-slate-600"
+                        : "text-slate-500 group-hover:text-slate-700"
                     }`}
                   />
                   <span>{item.name}</span>
@@ -162,13 +174,13 @@ export default function Layout() {
 
           {/* Bottom Actions */}
           <div className="pt-4">
-            <hr className="my-3 border-slate-200" />
+            <hr className="my-3 border-sky-200/50" />
             <button
               type="button"
               onClick={handleLogout}
-              className="flex w-full items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium text-red-600 hover:bg-red-50 transition-colors"
+              className="flex w-full items-center gap-3 rounded-xl px-4 py-2.5 text-sm font-medium text-rose-600 hover:bg-rose-50 transition-colors"
             >
-              <LogOut className="h-5 w-5 text-red-500" />
+              <LogOut className="h-5 w-5 text-rose-500" />
               <span>Keluar</span>
             </button>
           </div>
@@ -176,21 +188,29 @@ export default function Layout() {
       </aside>
 
       {/* Main Content Area */}
-      <div className="flex flex-1 flex-col overflow-hidden">
+      <div className="flex flex-1 flex-col overflow-hidden bg-[#fef9f4]">
         {/* Top Header */}
-        <header className="flex h-16 items-center justify-between border-b border-slate-200 bg-white px-4 md:px-8">
+        <header className="flex h-20 items-center justify-between px-6 md:px-8 mt-2 mx-4 bg-white border border-slate-100 shadow-sm rounded-2xl">
           <div className="flex items-center gap-3">
             <button
               type="button"
-              className="rounded-lg p-2 text-slate-600 hover:bg-slate-100 md:hidden"
+              className="rounded-lg p-2 text-slate-600 hover:bg-slate-50 md:hidden"
               onClick={() => setMobileMenuOpen(true)}
               aria-label="Buka Menu"
             >
               <Menu className="h-6 w-6" />
             </button>
             <div className="hidden sm:block">
-              <h2 className="text-sm font-semibold text-slate-700">
-                Sistem Administrasi & Sekretariat
+              <h2 className="text-xl font-semibold text-slate-800 flex items-center gap-2">
+                Halo,{" "}
+                <span className="text-sky-400">
+                  {user?.role === "superadmin"
+                    ? "Super Admin"
+                    : user?.role === "admin_sekre"
+                      ? "Sekretaris"
+                      : user?.name?.split(" ")[0] || "User"}
+                </span>{" "}
+                <span className="text-orange-300">⚡</span>
               </h2>
             </div>
           </div>
@@ -199,40 +219,30 @@ export default function Layout() {
           <div className="flex items-center gap-3 md:gap-4">
             {/* Division info */}
             {divisionName && (
-              <div className="hidden md:flex items-center gap-1.5 text-xs font-medium text-slate-600 bg-slate-100 px-3 py-1.5 rounded-lg border border-slate-200">
-                <Building2 className="h-3.5 w-3.5 text-slate-500" />
+              <div className="hidden md:flex items-center gap-1.5 text-xs font-medium text-slate-600 bg-slate-50 px-3 py-1.5 rounded-xl border border-slate-100">
+                <Building2 className="h-3.5 w-3.5 text-slate-400" />
                 <span>{divisionName}</span>
               </div>
             )}
 
             {/* Role badge */}
             <span
-              className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold border ${roleInfo.className}`}
+              className={`inline-flex items-center rounded-xl px-3 py-1 text-xs font-semibold border ${roleInfo.className}`}
             >
               {roleInfo.label}
             </span>
 
             {/* User Profile */}
-            <div className="flex items-center gap-2 pl-2 border-l border-slate-200">
-              <div className="flex h-9 w-9 items-center justify-center rounded-full bg-indigo-100 text-indigo-700 font-bold text-sm">
-                {user?.name ? (
-                  user.name.charAt(0).toUpperCase()
-                ) : (
-                  <UserIcon className="h-4 w-4" />
-                )}
-              </div>
-              <div className="hidden lg:block text-left">
-                <p className="text-sm font-semibold text-slate-800 leading-tight">
-                  {user?.name || "Pengguna"}
-                </p>
-                <p className="text-xs text-slate-500">{user?.email || ""}</p>
+            <div className="flex items-center justify-center h-10 w-10 rounded-full border-2 border-slate-200 ml-2">
+              <div className="flex h-8 w-8 items-center justify-center rounded-full bg-slate-100 text-slate-600 font-bold text-sm">
+                <UserIcon className="h-4 w-4" />
               </div>
             </div>
           </div>
         </header>
 
         {/* Scrollable page content */}
-        <main className="flex-1 overflow-y-auto bg-slate-50 p-4 md:p-6 lg:p-8">
+        <main className="flex-1 overflow-y-auto p-4 md:p-6 lg:p-8">
           <Outlet />
         </main>
       </div>

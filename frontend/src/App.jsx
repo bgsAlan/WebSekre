@@ -117,10 +117,10 @@ export default function App() {
               path="/signature-requests/:id"
               element={<SignatureRequestDetailPage />}
             />
+            <Route path="/inventory" element={<InventoryPage />} />
           </Route>
 
           {/* Catch-all */}
-          <Route path="/inventory" element={<InventoryPage />} />
           <Route path="*" element={<Navigate to="/dashboard" replace />} />
         </Routes>
       </BrowserRouter>

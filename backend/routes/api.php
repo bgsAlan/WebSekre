@@ -50,6 +50,9 @@ Route::middleware('auth:sanctum')->group(function () {
     // Borrowing Requests (Peminjaman Ruang & Barang)
     // Inventory Master Data
     Route::get('/inventory', [\App\Http\Controllers\Api\InventoryItemController::class, 'index']);
+    Route::post('/inventory', [\App\Http\Controllers\Api\InventoryItemController::class, 'store'])->middleware('role:superadmin');
+    Route::put('/inventory/{inventory}', [\App\Http\Controllers\Api\InventoryItemController::class, 'update'])->middleware('role:superadmin');
+    Route::delete('/inventory/{inventory}', [\App\Http\Controllers\Api\InventoryItemController::class, 'destroy'])->middleware('role:superadmin');
     Route::get('/inventory/categories', [\App\Http\Controllers\Api\InventoryItemController::class, 'categories']);
 
     Route::prefix('borrowing-requests')->group(function () {

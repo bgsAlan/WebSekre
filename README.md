@@ -10,7 +10,7 @@ WebSekre adalah sebuah aplikasi berbasis web yang bertujuan untuk memfasilitasi 
 
 ## 🚀 Teknologi yang Digunakan
 
-Aplikasi ini menggunakan arsitektur pemisahan *Frontend* dan *Backend*:
+Aplikasi ini menggunakan arsitektur pemisahan _Frontend_ dan _Backend_:
 
 - **Frontend:** React.js, Vite, Tailwind CSS
 - **Backend:** Laravel (PHP)
@@ -25,11 +25,13 @@ Aplikasi ini menggunakan arsitektur pemisahan *Frontend* dan *Backend*:
 Ikuti langkah-langkah berikut untuk menjalankan proyek di mesin lokal Anda.
 
 ### Persyaratan Sistem
+
 - PHP & Composer
 - Node.js & npm
 - Database Server (MySQL/MariaDB, dll)
 
 ### Setup Backend
+
 1. Masuk ke folder backend:
    ```bash
    cd backend
@@ -42,7 +44,7 @@ Ikuti langkah-langkah berikut untuk menjalankan proyek di mesin lokal Anda.
    ```bash
    cp .env.example .env
    ```
-   *(Jangan lupa atur konfigurasi database `DB_*` di file `.env`)*
+   _(Jangan lupa atur konfigurasi database `DB\__`di file`.env`)\*
 4. Generate key aplikasi:
    ```bash
    php artisan key:generate
@@ -57,6 +59,7 @@ Ikuti langkah-langkah berikut untuk menjalankan proyek di mesin lokal Anda.
    ```
 
 ### Setup Frontend
+
 1. Buka terminal baru dan masuk ke folder frontend:
    ```bash
    cd frontend
@@ -69,7 +72,7 @@ Ikuti langkah-langkah berikut untuk menjalankan proyek di mesin lokal Anda.
    ```bash
    npm run dev
    ```
-   *(Akses melalui link yang muncul di terminal, biasanya `http://localhost:5173`)*
+   _(Akses melalui link yang muncul di terminal, biasanya `http://localhost:5173`)_
 
 ## 📜 Lisensi
 

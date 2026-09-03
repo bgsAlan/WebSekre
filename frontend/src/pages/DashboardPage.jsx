@@ -11,6 +11,7 @@ import {
   Package,
   ArrowRight,
   PenTool,
+  ShieldCheck,
 } from "lucide-react";
 import { Link } from "react-router-dom";
 
@@ -86,14 +87,32 @@ export default function DashboardPage() {
             {getGreeting()}, {user?.name.split(" ")[0]}! 👋
           </h1>
           <p className="text-slate-500 mt-2">
-            Berikut adalah ringkasan pengajuan{" "}
-            {user?.role !== "superadmin"
-              ? `untuk ${user?.division?.name || "Divisimu"}`
-              : "di sistem Sekretariat BEM SV"}
-            .
+            {user?.role === "superadmin"
+              ? "Berikut adalah ringkasan seluruh pengajuan di sistem Sekretariat BEM SV."
+              : user?.role === "admin_sekre"
+                ? `Berikut adalah pengajuan yang perlu Anda tinjau untuk ${user?.division?.name || "Divisimu"}.`
+                : `Berikut adalah ringkasan pengajuan untuk ${user?.division?.name || "Divisimu"}.`}
           </p>
         </div>
       </div>
+
+      {/* Role Info Banner */}
+      {(user?.role === "admin_sekre" || user?.role === "superadmin") && (
+        <div
+          className={`rounded-2xl border p-4 flex items-center gap-3 ${
+            user?.role === "superadmin"
+              ? "bg-red-50 border-red-200 text-red-800"
+              : "bg-amber-50 border-amber-200 text-amber-800"
+          }`}
+        >
+          <ShieldCheck className="w-5 h-5 shrink-0" />
+          <p className="text-sm font-medium">
+            {user?.role === "superadmin"
+              ? "Anda login sebagai Super Admin — Anda dapat memonitor dan me-review seluruh pengajuan dari semua divisi."
+              : "Anda login sebagai Sekretaris — Anda dapat me-review dan menyetujui/menolak pengajuan dari divisi Anda."}
+          </p>
+        </div>
+      )}
 
       {loading ? (
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 animate-pulse">
@@ -109,6 +128,9 @@ export default function DashboardPage() {
               title="Surat Menyurat"
               total={stats.stats.surat.total}
               pending={stats.stats.surat.pending}
+              pendingLabel={
+                user?.role === "divisi" ? "Menunggu" : "Perlu Ditinjau"
+              }
               icon={FileText}
               colorClass="bg-blue-500"
               linkTo="/surat"
@@ -117,6 +139,9 @@ export default function DashboardPage() {
               title="Proposal & LPJ"
               total={stats.stats.proposal.total}
               pending={stats.stats.proposal.pending}
+              pendingLabel={
+                user?.role === "divisi" ? "Menunggu" : "Perlu Ditinjau"
+              }
               icon={FileEdit}
               colorClass="bg-purple-500"
               linkTo="/proposal"
@@ -125,7 +150,9 @@ export default function DashboardPage() {
               title="Peminjaman Barang"
               total={stats.stats.peminjaman.total}
               pending={stats.stats.peminjaman.active}
-              pendingLabel="Aktif"
+              pendingLabel={
+                user?.role === "divisi" ? "Aktif" : "Perlu Ditinjau"
+              }
               icon={Package}
               colorClass="bg-orange-500"
               linkTo="/borrowing-requests"
@@ -134,6 +161,9 @@ export default function DashboardPage() {
               title="Izin Kegiatan (SIK)"
               total={stats.stats.sik.total}
               pending={stats.stats.sik.pending}
+              pendingLabel={
+                user?.role === "divisi" ? "Menunggu" : "Perlu Ditinjau"
+              }
               icon={Activity}
               colorClass="bg-emerald-500"
               linkTo="/activity-permits"
@@ -142,6 +172,9 @@ export default function DashboardPage() {
               title="Pengajuan TTD"
               total={stats.stats.ttd.total}
               pending={stats.stats.ttd.pending}
+              pendingLabel={
+                user?.role === "divisi" ? "Menunggu" : "Perlu Ditinjau"
+              }
               icon={PenTool}
               colorClass="bg-rose-500"
               linkTo="/signature-requests"

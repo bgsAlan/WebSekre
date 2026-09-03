@@ -267,7 +267,11 @@ export default function LetterRequestsPage() {
                 Surat Menyurat
               </h1>
               <p className="text-xs sm:text-sm text-slate-500">
-                Kelola dan pantau seluruh pengajuan surat dinas BEM SV
+                {user?.role === "superadmin"
+                  ? "Monitor seluruh pengajuan surat dari semua divisi"
+                  : user?.role === "admin_sekre"
+                    ? "Tinjau dan kelola pengajuan surat divisi Anda"
+                    : "Kelola dan pantau seluruh pengajuan surat dinas BEM SV"}
               </p>
             </div>
           </div>
@@ -281,6 +285,19 @@ export default function LetterRequestsPage() {
               <PlusCircle className="w-4 h-4" />
               <span>Ajukan Surat Baru</span>
             </button>
+          )}
+          {(user?.role === "admin_sekre" || user?.role === "superadmin") && (
+            <span
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold ${
+                user?.role === "superadmin"
+                  ? "bg-red-50 text-red-700 border border-red-200"
+                  : "bg-amber-50 text-amber-700 border border-amber-200"
+              }`}
+            >
+              {user?.role === "superadmin"
+                ? "🛡️ Mode Monitor"
+                : "📋 Mode Review"}
+            </span>
           )}
         </div>
 

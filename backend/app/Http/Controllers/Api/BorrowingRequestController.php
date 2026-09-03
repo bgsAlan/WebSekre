@@ -18,7 +18,9 @@ class BorrowingRequestController extends Controller
         $user = $request->user();
         $query = BorrowingRequest::with(['user', 'division', 'items.inventory']);
 
-        if ($user->role === 'divisi' || $user->role === 'admin_sekre') {
+        $isSekjen = $user->division && $user->division->code === 'SEKJEN';
+
+        if ($user->role !== 'superadmin' && !$isSekjen) {
             $query->where('division_id', $user->division_id);
         }
 
@@ -30,6 +32,11 @@ class BorrowingRequestController extends Controller
         try {
             DB::beginTransaction();
 
+            $documentPath = null;
+            if ($request->hasFile('document')) {
+                $documentPath = $request->file('document')->store('borrowing_documents', 'public');
+            }
+
             $borrowing = BorrowingRequest::create([
                 'tracking_code' => 'REQ-PINJAM-' . date('Ymd') . '-' . str_pad(random_int(1, 9999), 4, '0', STR_PAD_LEFT),
                 'user_id' => $request->user()->id,
@@ -40,6 +47,7 @@ class BorrowingRequestController extends Controller
                 'return_date' => $request->return_date,
                 'pic_name' => $request->pic_name,
                 'pic_phone' => $request->pic_phone,
+                'document_path' => $documentPath,
                 'status' => 'pending'
             ]);
 
@@ -59,14 +67,18 @@ class BorrowingRequestController extends Controller
                 'previous_status' => null,
                 'new_status' => 'pending',
                 'user_id' => $request->user()->id,
-                'notes' => 'Request created.'
+                'notes' => 'Pengajuan peminjaman barang/ruang dibuat.'
             ]);
 
             DB::commit();
-            return response()->json(['message' => 'Borrowing request created successfully.', 'data' => $borrowing->load('items')], 201);
+
+            return response()->json([
+                'message' => 'Borrowing request created successfully.',
+                'data' => $borrowing->load('items.inventory')
+            ], 201);
         } catch (\Exception $e) {
             DB::rollBack();
-            return response()->json(['message' => 'Failed to create borrowing request', 'error' => $e->getMessage()], 500);
+            return response()->json(['message' => 'Failed to create request.', 'error' => $e->getMessage()], 500);
         }
     }
 
@@ -75,7 +87,9 @@ class BorrowingRequestController extends Controller
         $borrowing = BorrowingRequest::with(['user', 'division', 'items.inventory', 'histories.user'])->findOrFail($id);
         $user = $request->user();
 
-        if ($user->role !== 'superadmin' && $borrowing->division_id !== $user->division_id) {
+        $isSekjen = $user->division && $user->division->code === 'SEKJEN';
+
+        if ($user->role !== 'superadmin' && !$isSekjen && $borrowing->division_id !== $user->division_id) {
             return response()->json(['message' => 'Unauthorized'], 403);
         }
 
@@ -91,7 +105,9 @@ class BorrowingRequestController extends Controller
 
         $borrowing = BorrowingRequest::findOrFail($id);
 
-        if ($user->role !== 'superadmin' && $borrowing->division_id !== $user->division_id) {
+        $isSekjen = $user->division && $user->division->code === 'SEKJEN';
+
+        if ($user->role !== 'superadmin' && !$isSekjen && $borrowing->division_id !== $user->division_id) {
             return response()->json(['message' => 'Unauthorized'], 403);
         }
 
