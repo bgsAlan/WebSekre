@@ -1,6 +1,6 @@
 # WebSekre
 
-A full-stack secretariat administration web app built for BEM Sekolah Vokasi (BEM SV) with a Laravel 12 REST API (`backend/`) and a React 19 + Vite SPA (`frontend/`). It replaces manual tracking across five cabinet workflows: letter requests with atomic auto-numbering, proposal and LPJ reviews with file versioning, room and equipment borrowing, activity permits (SIK), and document signature requests.
+A full-stack secretariat administration web app build with a Laravel 12 REST API (`backend/`) and a React 19 + Vite SPA (`frontend/`). It replaces manual tracking across five cabinet workflows: letter requests with atomic auto-numbering, proposal and LPJ reviews with file versioning, room and equipment borrowing, activity permits (SIK), and document signature requests.
 
 ![WebSekre dashboard screen](docs/screenshots/dashboard.png)
 
