@@ -29,12 +29,10 @@ export default function InventoryPage() {
   });
   const [submitting, setSubmitting] = useState(false);
 
-  // Superadmin and admin_sekre only
-  if (user?.role !== "admin_sekre" && user?.role !== "superadmin") {
-    return <Navigate to="/dashboard" replace />;
-  }
+  const canAccess = user?.role === "admin_sekre" || user?.role === "superadmin";
 
   const fetchData = useCallback(async () => {
+    if (!canAccess) return;
     try {
       setLoading(true);
       const [invRes, catRes] = await Promise.all([
@@ -48,11 +46,15 @@ export default function InventoryPage() {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [canAccess]);
 
   useEffect(() => {
     fetchData();
   }, [fetchData]);
+
+  if (!canAccess) {
+    return <Navigate to="/dashboard" replace />;
+  }
 
   const handleInputChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });

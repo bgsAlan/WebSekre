@@ -27,13 +27,13 @@ class DashboardController extends Controller
         $suratQuery = clone LetterRequest::query();
         $scope($suratQuery);
         $totalSurat = $suratQuery->count();
-        $pendingSurat = (clone $suratQuery)->where('status', 'in_review')->count();
+        $pendingSurat = (clone $suratQuery)->whereIn('status', ['pending', 'in_review'])->count();
 
         // Proposal
         $proposalQuery = clone Proposal::query();
         $scope($proposalQuery);
         $totalProposal = $proposalQuery->count();
-        $pendingProposal = (clone $proposalQuery)->whereIn('status', ['pending', 'needs_revision'])->count();
+        $pendingProposal = (clone $proposalQuery)->whereIn('status', ['pending', 'under_review', 'needs_revision'])->count();
 
         // Peminjaman
         $pinjamQuery = clone BorrowingRequest::query();

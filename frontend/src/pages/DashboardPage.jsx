@@ -47,21 +47,22 @@ export default function DashboardPage() {
     total,
     pending,
     icon: Icon,
-    colorClass,
+    blobClass,
+    iconBoxClass,
     linkTo,
     pendingLabel = "Menunggu",
   }) => (
     <div className="bg-white p-6 rounded-2xl shadow-xs border border-slate-200 hover:shadow-md transition-shadow relative overflow-hidden group">
       <div
-        className={`absolute -right-4 -top-4 w-24 h-24 rounded-full opacity-10 transition-transform group-hover:scale-150 ${colorClass}`}
+        className={`absolute -right-4 -top-4 w-24 h-24 rounded-full opacity-10 transition-transform group-hover:scale-150 ${blobClass}`}
       ></div>
       <div className="flex justify-between items-start mb-4">
         <div>
           <p className="text-slate-500 text-sm font-medium">{title}</p>
           <h3 className="text-3xl font-bold text-slate-900 mt-1">{total}</h3>
         </div>
-        <div className={`p-3 rounded-xl ${colorClass} bg-opacity-10`}>
-          <Icon className={`w-6 h-6 ${colorClass.replace("bg-", "text-")}`} />
+        <div className={`p-3 rounded-xl ${iconBoxClass}`}>
+          <Icon className="w-6 h-6" />
         </div>
       </div>
       <div className="flex items-center justify-between text-sm">
@@ -132,7 +133,8 @@ export default function DashboardPage() {
                 user?.role === "divisi" ? "Menunggu" : "Perlu Ditinjau"
               }
               icon={FileText}
-              colorClass="bg-blue-500"
+              blobClass="bg-blue-500"
+              iconBoxClass="bg-blue-50 text-blue-600"
               linkTo="/surat"
             />
             <StatCard
@@ -143,7 +145,8 @@ export default function DashboardPage() {
                 user?.role === "divisi" ? "Menunggu" : "Perlu Ditinjau"
               }
               icon={FileEdit}
-              colorClass="bg-purple-500"
+              blobClass="bg-purple-500"
+              iconBoxClass="bg-purple-50 text-purple-600"
               linkTo="/proposal"
             />
             <StatCard
@@ -154,7 +157,8 @@ export default function DashboardPage() {
                 user?.role === "divisi" ? "Aktif" : "Perlu Ditinjau"
               }
               icon={Package}
-              colorClass="bg-orange-500"
+              blobClass="bg-orange-500"
+              iconBoxClass="bg-orange-50 text-orange-600"
               linkTo="/borrowing-requests"
             />
             <StatCard
@@ -165,7 +169,8 @@ export default function DashboardPage() {
                 user?.role === "divisi" ? "Menunggu" : "Perlu Ditinjau"
               }
               icon={Activity}
-              colorClass="bg-emerald-500"
+              blobClass="bg-emerald-500"
+              iconBoxClass="bg-emerald-50 text-emerald-600"
               linkTo="/activity-permits"
             />
             <StatCard
@@ -176,7 +181,8 @@ export default function DashboardPage() {
                 user?.role === "divisi" ? "Menunggu" : "Perlu Ditinjau"
               }
               icon={PenTool}
-              colorClass="bg-rose-500"
+              blobClass="bg-rose-500"
+              iconBoxClass="bg-rose-50 text-rose-600"
               linkTo="/signature-requests"
             />
           </div>

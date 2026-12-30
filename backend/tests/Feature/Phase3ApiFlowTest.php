@@ -72,7 +72,7 @@ class Phase3ApiFlowTest extends TestCase
 
     public function test_can_fetch_dashboard_stats()
     {
-        $response = $this->actingAs($this->adminSekre)->getJson('/dashboard/stats');
+        $response = $this->actingAs($this->adminSekre)->getJson('/api/dashboard/stats');
 
         $response->assertStatus(200)
             ->assertJsonStructure([

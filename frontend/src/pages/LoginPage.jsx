@@ -64,7 +64,7 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="min-h-screen w-full flex items-center justify-center bg-gradient-to-br from-pink-50 via-rose-50 to-pink-100 p-4 sm:p-6 lg:p-8">
+    <div className="relative overflow-hidden min-h-screen w-full flex items-center justify-center bg-gradient-to-br from-pink-50 via-rose-50 to-pink-100 p-4 sm:p-6 lg:p-8">
       {/* Decorative background glow circles */}
       <div className="absolute top-1/4 left-1/4 -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-pink-300/20 rounded-full blur-3xl pointer-events-none" />
       <div className="absolute bottom-1/4 right-1/4 translate-x-1/2 translate-y-1/2 w-96 h-96 bg-rose-300/20 rounded-full blur-3xl pointer-events-none" />

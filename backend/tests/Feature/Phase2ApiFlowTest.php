@@ -120,7 +120,7 @@ class Phase2ApiFlowTest extends TestCase
             'pic_phone' => '08123456789'
         ]);
 
-        $response->dump()->assertStatus(201);
+        $response->assertStatus(201);
         $this->assertDatabaseHas('activity_permits', ['activity_name' => 'Bakti Sosial', 'status' => 'pending']);
     }
 
